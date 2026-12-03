@@ -117,8 +117,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vimg{flex:none;height:112px!important;display:block;position:relative;background-color:#d9d6e2;background-image:var(--cars);background-repeat:no-repeat}
 .vheart{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .vb{display:flex;flex-direction:column;flex:1;padding:14px 12px}
-.vb b{font-size:14px;font-weight:500;line-height:1.3;min-height:36px;color:var(--ink)}
-.vfrom{font-size:13px;color:var(--muted);margin-top:12px}
+.vb b{font-size:15px;font-weight:700;line-height:1.3;min-height:39px;color:var(--ink)}
+.vfit{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);margin-top:2px}.vfit svg{flex:none;color:var(--ok)}.vfit+.vfrom{margin-top:10px}.vfrom{font-size:13px;color:var(--muted);margin-top:12px}
 .vp{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .vp strong{color:var(--accent);font-size:14.5px;font-weight:700}
 .dots{display:flex;justify-content:center;gap:6px;padding-top:12px}
@@ -152,7 +152,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .qrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:var(--card);color:var(--ink);padding:16px;cursor:pointer;font:inherit}
 .qrow .ri{flex:none;width:36px;height:36px;border-radius:50%;background:var(--panel-a);display:grid;place-items:center;color:var(--accent)}
 .qrow .rt{flex:1;display:grid;gap:2px}.qrow .rt b{font-size:16px;font-weight:600}.qrow .rt span{font-size:13px;color:var(--muted)}
-.qrow .chev{flex:none;color:var(--muted)}
+.qrow .chev{flex:none;color:var(--accent)}.qrow .chev path{stroke-width:2.6}
 .qrow.plain{padding:14px 16px}.vi{display:flex;align-items:center;gap:10px}.vi .ri{flex:none;width:36px;height:36px;border-radius:50%;background:var(--panel-a);display:grid;place-items:center;color:var(--accent)}.vi small{margin:0}
 .vinfo{padding:20px 16px;border-top:1px solid var(--line)}
 .vinfo h2{margin:0 0 16px;font-size:18px;font-weight:600;line-height:1.3}
@@ -448,7 +448,7 @@ S.lim={age:10,mileage:70000,min:10000};
 const slPct=(k,v)=>(v-SL[k].min)/(SL[k].max-SL[k].min)*100;
 function carsFor(k){
   const c=SL[k], list=c.pool.filter(function(x){return x[c.key]<=S.lim[k]}).sort(function(a,b){return a[c.key]-b[c.key]});
-  return list.length?list.map(function(x){return vcard(x)}).join(''):'<p class="hint">No cars match yet. Raise the limit to see more.</p>';
+  return list.length?list.map(function(x){return vcard(Object.assign({},x,{fit:c.fit?c.fit(x):null}))}).join(''):'<p class="hint">No cars match yet. Raise the limit to see more.</p>';
 }
 function carsSec(k){return '<div class="othr"><div class="othr-h"><h3 id="kick">'+kickTxt(DATA[k],k)+'</h3>'+browseBtn()+'</div><div class="car-row" id="carRow" role="list">'+carsFor(k)+'</div>'+dots()+'</div>'}
 function browseBtn(){return '<button class="browse" data-toast="'+TOASTMSG+'">Browse more</button>'}
@@ -509,7 +509,7 @@ function nice(n){return n.split(' ').map(function(w){return w==='BMW'||/[0-9]/.t
 function vcard(v){
   const k=150/v.w, st='height:'+Math.round(v.h*k)+'px;background-size:'+(461*k).toFixed(1)+'px auto;background-position:'+(-v.x*k).toFixed(1)+'px '+(-v.y*k).toFixed(1)+'px';
   return '<button class="vcard" role="listitem" data-toast="'+TOASTMSG+'"><span class="vimg" style="'+st+'"><span class="vheart"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E32739" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1z"/></svg></span></span>'
-   +'<span class="vb"><b>'+v.n+'</b><span class="vfrom">From</span><span class="vp"><strong>'+v.p+'</strong> per month</span></span></button>';
+   +'<span class="vb"><b>'+v.n+'</b>'+(v.fit?'<span class="vfit"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'+v.fit+'</span>':'')+'<span class="vfrom">From</span><span class="vp"><strong>'+v.p+'</strong> per month</span></span></button>';
 }
 function dots(){return '<div class="dots"><i class="on"></i><i></i><i></i></div>'}
 function routes(){
@@ -540,8 +540,8 @@ function success(){
    +'</div></div></div>';
   const T='data-toast="Prototype: this would open this section."';
   const chev='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
-  const top='<div class="qrows"><button class="qrow" '+T+'><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span><span class="rt"><b>Book a callback</b><span>Speak to your Account Manager</span></span>'+chev+'</button>'
-   +'<button class="qrow" '+T+'><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg></span><span class="rt"><b>Ask Carla a question</b><span>Get instant answers to your questions</span></span>'+chev+'</button></div>';
+  const top='<div class="qrows"><button class="qrow" '+T+'><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M12 13v2.5l1.5 1"/></svg></span><span class="rt"><b>Book a callback</b><span>Speak to your Account Manager</span></span>'+chev+'</button>'
+   +'<button class="qrow" '+T+'><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l1.4 3.6L14 9l-3.6 1.4L9 14l-1.4-3.6L4 9l3.6-1.4z"/><path d="M17 12l.9 2.1L20 15l-2.1.9L17 18l-.9-2.1L14 15l2.1-.9z"/></svg></span><span class="rt"><b>Ask Carla a question</b><span>Get instant answers to your questions</span></span>'+chev+'</button></div>';
   const vi='<div class="vinfo"><h2>Vehicle information</h2><div class="vgrid"><div class="vi"><span class="ri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span><small>Year</small><b>2006</b></span></div>'+'<div class="vi"><span class="ri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg></span><span><small>Mileage</small><b>'+(S.reason==='mileage'?'100,000':'62,000')+' miles</b></span></div>'+'<div class="vi"><span class="ri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><span><small>Transmission</small><b>Automatic</b></span></div><div class="vi"><span class="ri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="M7 8h5"/></svg></span><span><small>Fuel type</small><b>Petrol</b></span></div></div></div>'
    +'<button class="qrow plain" '+T+'><span class="ri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span><span class="rt"><b>Vehicle details</b><span>Description, features and seller info</span></span>'+chev+'</button><button class="qrow plain" '+T+'><span class="ri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11M9 12h11M9 17h11M4 7h.01M4 12h.01M4 17h.01"/></svg></span><span class="rt"><b>Specification</b><span>Performance, dimensions and equipment</span></span>'+chev+'</button>';
   const like='<div class="qlike"><h2>Vehicles you may like</h2><div class="car-row" role="list">'+VEH.map(vcard).join('')+'</div>'+dots()+'</div>';
