@@ -450,7 +450,8 @@ function carsFor(k){
   const c=SL[k], list=c.pool.filter(function(x){return x[c.key]<=S.lim[k]}).sort(function(a,b){return a[c.key]-b[c.key]});
   return list.length?list.map(function(x){return vcard(Object.assign({},x,{fit:c.fit?c.fit(x):null}))}).join(''):'<p class="hint">No cars match yet. Raise the limit to see more.</p>';
 }
-function carsSec(k){return '<div class="othr"><div class="othr-h"><h3 id="kick">'+kickTxt(DATA[k],k)+'</h3>'+browseBtn()+'</div><div class="car-row" id="carRow" role="list">'+carsFor(k)+'</div>'+dots()+'</div>'}
+const HINT={min:'Lenders need you to borrow at least £4,000, so these cars are more likely to qualify.',age:'Lenders often set an age limit, so these newer cars are more likely to qualify.',mileage:'Lenders often set a mileage limit, so these lower-mileage cars are more likely to qualify.'};
+function carsSec(k){return '<div class="othr"><div class="othr-h"><h3 id="kick">'+kickTxt(DATA[k],k)+'</h3>'+browseBtn()+'</div><p class="hint">'+HINT[k]+'</p><div class="car-row" id="carRow" role="list">'+carsFor(k)+'</div>'+dots()+'</div>'}
 function browseBtn(){return '<button class="browse" data-toast="'+TOASTMSG+'">Browse more</button>'}
 function kickTxt(r,k){return r.kick;const n=SL[k].pool.filter(function(x){return x[SL[k].key]<=S.lim[k]}).length;return r.kick+' · '+n+(n===1?' car':' cars')}
 function sliderBlock(k){
