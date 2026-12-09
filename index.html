@@ -153,7 +153,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .qrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:var(--card);color:var(--ink);padding:16px;cursor:pointer;font:inherit}
 .qrow .ri{flex:none;width:36px;height:36px;border-radius:50%;background:var(--panel-a);display:grid;place-items:center;color:var(--accent)}
 .qrow .rt{flex:1;display:grid;gap:2px}.qrow .rt b{font-size:16px;font-weight:600}.qrow .rt span{font-size:13px;color:var(--muted)}
-.qrow .chev{flex:none;color:var(--accent)}.qrow .chev path{stroke-width:2.6}
+.qrow .rchev{flex:none;color:var(--muted)}.qrow .rchev path{stroke-width:1.8}
 .qrow.plain{padding:14px 16px}.vi{display:flex;align-items:center;gap:10px}.vi .ri{flex:none;width:36px;height:36px;border-radius:50%;background:var(--panel-a);display:grid;place-items:center;color:var(--accent)}.vi small{margin:0}
 .vinfo{padding:20px 16px;border-top:1px solid var(--line)}
 .vinfo h2{margin:0 0 16px;font-size:18px;font-weight:600;line-height:1.3}
@@ -455,7 +455,7 @@ function carsFor(k){
 }
 const MSGS=[
  ['No lender decision on this car.','But we’ve got plenty of other options. Here are some similar cars you can get quotes on.'],
- ['Our lenders can’t offer finance on<br>this car.','But there are plenty they can. Here are some similar cars you can get quotes on.'],
+ ['Our lenders can’t offer finance on<br>this car.','But there are plenty they can. Here are some alternatives you can get quotes on.'],
  ['This car isn’t available on finance right now.','Here are some similar cars you can get a quote on today.'],
  ['We can’t find a finance deal on this one.','Good news: these similar cars are ready to quote.'],
  ['Finance unavailable on this car.','But you’ve still got options. These similar cars have quotes ready.']];
@@ -556,6 +556,13 @@ function talk(open){
    +'<button class="ghost" data-toast="Prototype: this would open Carla chat.">'+ico.chat+'Ask Carla about this car</button>'
    +'<button class="ghost" data-toast="Prototype: this would open WhatsApp.">'+ico.chat+'WhatsApp us about this car</button></div></details>';
 }
+const CHEV='<svg class="rchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+function contactRows(){
+  const T='data-toast="Prototype: this would open this section."';
+  const chev=CHEV;
+  return '<div class="qrows"><button class="qrow" '+T+'><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M12 13v2.5l1.5 1"/></svg></span><span class="rt"><b>Book a callback</b><span>Speak to your Account Manager</span></span>'+chev+'</button>'
+   +'<button class="qrow" '+T+'><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l1.4 3.6L14 9l-3.6 1.4L9 14l-1.4-3.6L4 9l3.6-1.4z"/><path d="M17 12l.9 2.1L20 15l-2.1.9L17 18l-.9-2.1L14 15l2.1-.9z"/></svg></span><span class="rt"><b>Ask Carla a question</b><span>Get instant answers to your questions</span></span>'+chev+'</button></div>';
+}
 function success(){
   const r=DATA[S.reason], d=S.done, f=d.fix;
   const dep=r.dep+d.added;
@@ -573,9 +580,8 @@ function success(){
    +'<button class="qbtn2" data-toast="Prototype: this would open personalise.">Personalise this quote</button>'
    +'</div></div></div>';
   const T='data-toast="Prototype: this would open this section."';
-  const chev='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
-  const top='<div class="qrows"><button class="qrow" '+T+'><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M12 13v2.5l1.5 1"/></svg></span><span class="rt"><b>Book a callback</b><span>Speak to your Account Manager</span></span>'+chev+'</button>'
-   +'<button class="qrow" '+T+'><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l1.4 3.6L14 9l-3.6 1.4L9 14l-1.4-3.6L4 9l3.6-1.4z"/><path d="M17 12l.9 2.1L20 15l-2.1.9L17 18l-.9-2.1L14 15l2.1-.9z"/></svg></span><span class="rt"><b>Ask Carla a question</b><span>Get instant answers to your questions</span></span>'+chev+'</button></div>';
+  const chev=CHEV;
+  const top=contactRows();
   const vi='<div class="vinfo"><h2>Vehicle information</h2><div class="vgrid"><div class="vi"><span class="ri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span><small>Year</small><b>2006</b></span></div>'+'<div class="vi"><span class="ri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg></span><span><small>Mileage</small><b>'+(S.reason==='mileage'?'100,000':'62,000')+' miles</b></span></div>'+'<div class="vi"><span class="ri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><span><small>Transmission</small><b>Automatic</b></span></div><div class="vi"><span class="ri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="M7 8h5"/></svg></span><span><small>Fuel type</small><b>Petrol</b></span></div></div></div>'
    +'<button class="qrow plain" '+T+'><span class="ri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span><span class="rt"><b>Vehicle details</b><span>Description, features and seller info</span></span>'+chev+'</button><button class="qrow plain" '+T+'><span class="ri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11M9 12h11M9 17h11M4 7h.01M4 12h.01M4 17h.01"/></svg></span><span class="rt"><b>Specification</b><span>Performance, dimensions and equipment</span></span>'+chev+'</button>';
   const like='<div class="qlike"><h2>Vehicles you may like</h2><div class="car-row" role="list">'+VEH.map(vcard).join('')+'</div>'+dots()+'</div>';
@@ -599,7 +605,7 @@ function render(){
   else{
     st.innerHTML=ico.block+'Finance unavailable';st.className='status blocked';
     const m=MSGS[S.msg];
-    h='<div class="whyd"><span class="whyd-t">'+m[0]+'</span></div><div class="sec"><div class="reasontxt"><p>'+m[1]+'</p></div></div>'+similarSec(S.reason)+talk(false);
+    h=contactRows()+'<div class="whyd"><span class="whyd-t">'+m[0]+'</span></div><div class="sec"><div class="reasontxt"><p>'+m[1]+'</p></div></div>'+similarSec(S.reason);
   }
   const prev=Array.prototype.map.call(document.querySelectorAll('#panelMount details'),function(d){return d.open});
   $('panelMount').innerHTML=h;$('fromM').textContent=S.phase==='done'&&S.mo?gbp(S.mo)+'.57':'';
