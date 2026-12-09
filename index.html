@@ -33,7 +33,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* control bar */
 .bar{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .bar-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.bar-row[hidden]{display:none!important}
+.bar-row[hidden],.seg[hidden],.bar-label[hidden]{display:none!important}
+.bar,.menu-btn{display:none!important}
 .bar-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);min-width:64px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--muted)}
@@ -118,7 +119,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vheart{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .vb{display:flex;flex-direction:column;flex:1;padding:14px 12px}
 .vb b{font-size:15px;font-weight:700;line-height:1.3;min-height:39px;color:var(--ink)}
-.vfit{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);margin-top:2px}.vfit svg{flex:none;color:var(--ok)}.vfit+.vfrom{margin-top:10px}.vfrom{font-size:13px;color:var(--muted);margin-top:12px}
+.vbd{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:2px;min-height:48px}.vfit{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;color:var(--ok);padding:0;max-width:100%}.vfit svg{width:13px;height:13px}.vfit svg{flex:none}.vbd+.vfrom{margin-top:8px}.vfrom{font-size:13px;color:var(--muted);margin-top:12px}
 .vp{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .vp strong{color:var(--accent);font-size:14.5px;font-weight:700}
 .dots{display:flex;justify-content:center;gap:6px;padding-top:12px}
@@ -244,6 +245,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .othr-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 8px}
 .othr h3{margin:0;font:inherit;font-size:18px;font-weight:600;line-height:1.3}
 .othr .hint{margin:0 0 8px}
+.browse-row{display:flex;justify-content:flex-end;padding-top:12px}
 .browse{flex:none;border:0;background:none;padding:0;color:var(--accent);font-weight:700;font-size:14px;text-decoration:underline;cursor:pointer}
 .talk[open] summary,.more[open] summary{padding-bottom:8px}
 .talk summary::-webkit-details-marker{display:none}
@@ -349,7 +351,8 @@ pre code{background:none;padding:0}
     <div class="menu-head"><span>Menu</span><button id="menuClose">Done</button></div>
     <p class="menu-note">Switch between today’s panel and the new design, then pick the reason finance is unavailable.</p>
     <div class="bar-row" hidden><span class="bar-label">View</span><div class="seg" id="segView"></div></div>
-    <div class="bar-row"><span class="bar-label">Reason</span><div class="seg" id="segReason"></div><button class="reset" id="reset">Reset</button></div>
+    <div class="bar-row" hidden><span class="bar-label">Message</span><div class="seg" id="segMsg"></div></div>
+    <div class="bar-row"><span class="bar-label" hidden>Hidden reason</span><div class="seg" id="segReason" hidden></div><button class="reset" id="reset">Reset</button></div>
   </div>
   <div class="stage">
     <div class="phone" id="phone">
@@ -420,10 +423,10 @@ const VEH=[
  {n:'AUDI Q2',s:'1.4 TFSI S Line 5dr S Tronic',p:'£351.07',tag:'Example',x:30,y:632,w:118,h:88},
  {n:'FORD TRANSIT CUSTOM',s:'2.0 EcoBlue 340 L2 Limited',p:'£626.05',tag:'Example',x:155,y:632,w:118,h:88},
  {n:'BMW 1 SERIES',s:'118i M Sport 5dr Step Auto',p:'£349.46',tag:'Example',x:30,y:510,w:60,h:45}];
-const TOASTMSG='Prototype: this would open car search with the filter applied.';
+const TOASTMSG='Prototype: this would open the vehicle page.';const BROWSEMSG='Prototype: this would open Browse with similar-car filters (make and model, or body type) plus the hidden reason’s filter.';
 
 const VIEWS={new:'New design',current:'Current Members’ Area'};
-const S={view:'new',reason:'deposit',sel:-1,added:{deposit:0,budget:0},phase:'idle',done:null,mo:0};
+const S={msg:1,view:'new',reason:'deposit',sel:-1,added:{deposit:0,budget:0},phase:'idle',done:null,mo:0};
 const POOL=[
  Object.assign({},VEH[2],{age:2,miles:18000,s:'118i M Sport 5dr Step Auto',p:'£389.42'}),
  Object.assign({},VEH[0],{age:3,miles:24000,s:'1.5 TFSI S Line 5dr',p:'£372.18'}),
@@ -450,9 +453,39 @@ function carsFor(k){
   const c=SL[k], list=c.pool.filter(function(x){return x[c.key]<=S.lim[k]}).sort(function(a,b){return a[c.key]-b[c.key]});
   return list.length?list.map(function(x){return vcard(Object.assign({},x,{fit:c.fit?c.fit(x):null}))}).join(''):'<p class="hint">No cars match yet. Raise the limit to see more.</p>';
 }
-const HINT={min:'Lenders need you to borrow at least £4,000, so these cars are more likely to qualify.',age:'Lenders often set an age limit, so these newer cars are more likely to qualify.',mileage:'Lenders often set a mileage limit, so these lower-mileage cars are more likely to qualify.'};
-function carsSec(k){return '<div class="othr"><div class="othr-h"><h3 id="kick">'+kickTxt(DATA[k],k)+'</h3>'+browseBtn()+'</div><p class="hint">'+HINT[k]+'</p><div class="car-row" id="carRow" role="list">'+carsFor(k)+'</div>'+dots()+'</div>'}
-function browseBtn(){return '<button class="browse" data-toast="'+TOASTMSG+'">Browse more</button>'}
+const MSGS=[
+ ['No lender decision on this car.','But we’ve got plenty of other options. Here are some similar cars you can get quotes on.'],
+ ['Our lenders can’t offer finance on<br>this car.','But there are plenty they can. Here are some similar cars you can get quotes on.'],
+ ['This car isn’t available on finance right now.','Here are some similar cars you can get a quote on today.'],
+ ['We can’t find a finance deal on this one.','Good news: these similar cars are ready to quote.'],
+ ['Finance unavailable on this car.','But you’ve still got options. These similar cars have quotes ready.']];
+const MSGL=['No lender decision','Lenders can’t offer','Not available right now','Can’t find a deal','Finance unavailable'];
+const ORIG={age:12,miles:112000};
+const SIM=[
+ Object.assign({},VEH[2],{age:2,miles:18000,dep:'none',p:'£389.42',mm:'£119.40'}),
+ Object.assign({},VEH[0],{age:3,miles:24000,dep:'lower',p:'£372.18',mm:'£125.02'}),
+ Object.assign({},VEH[0],{age:4,miles:38000,dep:'lower',p:'£351.07',mm:'£146.10'}),
+ Object.assign({},VEH[2],{age:5,miles:46000,dep:'none',p:'£349.46',mm:'£149.88'}),
+ Object.assign({},VEH[2],{age:8,miles:61000,dep:'lower',p:'£299.64',mm:'£167.30'}),
+ Object.assign({},VEH[0],{age:9,miles:68000,dep:'lower',p:'£318.20',mm:'£176.55'})];
+function badges(c,reason){
+  const yrs=ORIG.age-c.age, mi=Math.round((ORIG.miles-c.miles)/1000)*1000;
+  const B={
+   dep:c.dep==='none'?'No deposit':'Lower deposit',
+   mo:c.mm?'From '+gbp(Math.round(parseFloat(c.mm.replace('£',''))))+'/month':null,
+   mi:(ORIG.miles-c.miles)>=5000?(mi/1000)+'k fewer miles':null,
+   yr:yrs>=1?yrs+(yrs===1?' year newer':' years newer'):null};
+  const prim={deposit:'dep',min:'yr',mileage:'mi',age:'yr'}[reason];
+  const out=[B[prim]];
+  const sec=(prim==='yr'?['mi']:['yr','mi']).filter(function(k){return k!==prim&&B[k]})[0];
+  if(sec&&prim!=='mo'||sec&&prim==='mo')out.push(B[sec]);
+  return out.filter(Boolean).slice(0,2);
+}
+function similarSec(reason){
+  const cars=SIM.map(function(c){return vcard(Object.assign({},c,{badges:badges(c,reason),p:reason==='min'?c.mm:c.p}))}).join('');
+  return '<div class="othr"><div class="othr-h"><h3>Similar cars you can finance</h3></div><div class="car-row" id="carRow" role="list">'+cars+'</div>'+dots()+'<div class="browse-row">'+browseBtn()+'</div></div>';
+}
+function browseBtn(){return '<button class="browse" data-toast="'+BROWSEMSG+'">Browse more</button>'}
 function kickTxt(r,k){return r.kick;const n=SL[k].pool.filter(function(x){return x[SL[k].key]<=S.lim[k]}).length;return r.kick+' · '+n+(n===1?' car':' cars')}
 function sliderBlock(k){
   const c=SL[k], v=S.lim[k];
@@ -510,7 +543,7 @@ function nice(n){return n.split(' ').map(function(w){return w==='BMW'||/[0-9]/.t
 function vcard(v){
   const k=150/v.w, st='height:'+Math.round(v.h*k)+'px;background-size:'+(461*k).toFixed(1)+'px auto;background-position:'+(-v.x*k).toFixed(1)+'px '+(-v.y*k).toFixed(1)+'px';
   return '<button class="vcard" role="listitem" data-toast="'+TOASTMSG+'"><span class="vimg" style="'+st+'"><span class="vheart"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E32739" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1z"/></svg></span></span>'
-   +'<span class="vb"><b>'+v.n+'</b>'+(v.fit?'<span class="vfit"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'+v.fit+'</span>':'')+'<span class="vfrom">From</span><span class="vp"><strong>'+v.p+'</strong> per month</span></span></button>';
+   +'<span class="vb"><b>'+v.n+'</b>'+(v.badges&&v.badges.length?'<span class="vbd">'+v.badges.map(function(x){return '<span class="vfit"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'+x+'</span>'}).join('')+'</span>':'')+(v.nofoot?'':'<span class="vfrom">From</span><span class="vp"><strong>'+v.p+'</strong> per month</span>')+'</span></button>';
 }
 function dots(){return '<div class="dots"><i class="on"></i><i></i><i></i></div>'}
 function routes(){
@@ -565,19 +598,13 @@ function render(){
   else if(S.phase==='done'){h=success();st.innerHTML=ico.okI+'From '+gbp(S.mo)+'/mo';st.className='status ok';}
   else{
     st.innerHTML=ico.block+'Finance unavailable';st.className='status blocked';
-    let body,other='';
-    if(S.reason==='min'){body='<div class="reasontxt"><p>This car costs £3,250 and lenders need you to borrow at least £4,000.</p></div>';other=carsSec('min');}
-    else if(r.lim){body='<div class="reasontxt"><p>'+r.one+'</p></div>';other=carsSec(S.reason);}
-    else if(S.reason==='customer') body='<button class="cta" data-toast="Prototype: this would request a call back.">Call me now</button>'
-      +'<button class="ghost" data-toast="Prototype: this would open Carla chat.">'+ico.chat+'Ask Carla</button>'
-      +'<button class="ghost" data-toast="Prototype: this would open WhatsApp.">'+ico.chat+'WhatsApp us</button>';
-    else body=fixesA(r);
-    const nofix=NOFIX.indexOf(S.reason)>=0;
-    h='<div class="whyd"><span class="whyd-t">'+r.title+'</span></div><div class="sec"><div class="panel">'+(r.fixes.length?'<div class="reasontxt"><p>'+r.one+'</p></div>':'')+gap(r)+body+'</div></div>'+other+(nofix?'':routes())+(S.reason==='customer'?'':talk(S.reason==='min'));
+    const m=MSGS[S.msg];
+    h='<div class="whyd"><span class="whyd-t">'+m[0]+'</span></div><div class="sec"><div class="reasontxt"><p>'+m[1]+'</p></div></div>'+similarSec(S.reason)+talk(false);
   }
   const prev=Array.prototype.map.call(document.querySelectorAll('#panelMount details'),function(d){return d.open});
   $('panelMount').innerHTML=h;$('fromM').textContent=S.phase==='done'&&S.mo?gbp(S.mo)+'.57':'';
   document.querySelectorAll('#panelMount details').forEach(function(d,i){if(prev[i]&&prev.length===document.querySelectorAll('#panelMount details').length)d.open=true});
+  document.querySelectorAll('#segMsg button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.msg===S.msg)});
   document.querySelectorAll('#segView button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.view===S.view)});
   $('viewNote').hidden=S.view!=='current';
   document.querySelectorAll('#segReason button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.reason===S.reason)});
@@ -599,13 +626,15 @@ function reset(keepSel){S.lim={age:10,mileage:70000,min:10000};S.phase='idle';S.
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2200);}
 
 $('segView').innerHTML=Object.keys(VIEWS).map(function(k){return '<button data-view="'+k+'" aria-pressed="false">'+VIEWS[k]+'</button>'}).join('');
+$('segMsg').innerHTML=MSGL.map(function(l,i){return '<button data-msg="'+i+'" aria-pressed="false">'+(i+1)+'. '+l+'</button>'}).join('');
 $('segReason').innerHTML=Object.keys(REASONS).map(function(k){return '<button data-reason="'+k+'" aria-pressed="false">'+REASONS[k]+'</button>'}).join('');
 document.addEventListener('click',function(e){
   const t=e.target.closest('button');if(!t)return;
   if((t.dataset.reason||t.dataset.view)&&window.matchMedia('(max-width:640px)').matches)document.body.classList.remove('menu-open');
   if(t.dataset.view){S.view=t.dataset.view;reset();}
   else if(t.dataset.reason){S.reason=t.dataset.reason;reset();}
-  else if(t.id==='reset'){reset();}
+  else if(t.dataset.msg!==undefined){S.msg=+t.dataset.msg;}
+  else if(t.id==='reset'){reset();S.msg=1;}
   else if(t.dataset.fix!==undefined){S.sel=+t.dataset.fix;const f=fixOf();S.phase='loading';render();setTimeout(function(){S.done={fix:f,added:f.need};S.phase='done';render();},1300);return;}
   else if(t.dataset.swap!==undefined){S.sel=S.sel===0?1:0;}
   else if(t.id==='menuBtn'){document.body.classList.add('menu-open');t.setAttribute('aria-expanded','true');return;}
