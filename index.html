@@ -150,8 +150,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fromrow .fm{font-size:14px;color:var(--muted)}.fromrow .fm b{color:var(--accent);font-size:20px;font-weight:700}
 .quote .titlerow .price{display:none}.quote .fromrow{display:flex}.quote .statusrow{display:none}
 .qrows{display:grid;background:var(--card)}
-.talkh+.qrows .qrow:first-child{border-top:0}
-.talkh{padding:20px 16px 12px;font-size:18px;font-weight:600;color:var(--ink);background:var(--card);border-top:1px solid var(--line)}
+.talkh+.qrows .qrow:first-child{border-top:0;padding-top:0}
+.talkh{padding:16px 16px 8px;line-height:23px;font-size:18px;font-weight:600;color:var(--ink);background:var(--card);border-top:1px solid var(--line)}
 .qrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:var(--card);color:var(--ink);padding:16px;cursor:pointer;font:inherit}
 .qrow .ri{flex:none;width:36px;height:36px;border-radius:50%;background:var(--panel-a);display:grid;place-items:center;color:var(--accent)}
 .qrow .rt{flex:1;display:grid;gap:2px}.qrow .rt b{font-size:16px;font-weight:600}.qrow .rt span{font-size:13px;color:var(--muted)}
@@ -247,7 +247,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .othr-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 8px}
 .othr h3{margin:0;font:inherit;font-size:18px;font-weight:600;line-height:1.3}
 .othr .hint{margin:0 0 8px}
-.browse-row{display:flex;justify-content:flex-end;padding-top:12px}
+.dots-row{position:relative;min-height:30px;display:flex;align-items:center;justify-content:center}.dots-row .dots{padding-top:0}.browse-row{position:absolute;right:0;top:0;bottom:0;display:flex;align-items:center;padding-top:0}
 .browse{flex:none;border:0;background:none;padding:0;color:var(--accent);font-weight:700;font-size:14px;text-decoration:underline;cursor:pointer}
 .talk[open] summary,.more[open] summary{padding-bottom:8px}
 .talk summary::-webkit-details-marker{display:none}
@@ -485,7 +485,7 @@ function badges(c,reason){
 }
 function similarSec(reason){
   const cars=SIM.map(function(c){return vcard(Object.assign({},c,{badges:badges(c,reason),p:reason==='min'?c.mm:c.p}))}).join('');
-  return '<div class="othr"><div class="othr-h"><h3>Similar cars you can finance</h3></div><div class="car-row" id="carRow" role="list">'+cars+'</div>'+dots()+'<div class="browse-row">'+browseBtn()+'</div></div>';
+  return '<div class="othr"><div class="othr-h"><h3>Similar cars you can finance</h3></div><div class="car-row" id="carRow" role="list">'+cars+'</div>'+'<div class="dots-row">'+dots()+'<div class="browse-row">'+browseBtn()+'</div></div></div>';
 }
 function browseBtn(){return '<button class="browse" data-toast="'+BROWSEMSG+'">Browse more</button>'}
 function kickTxt(r,k){return r.kick;const n=SL[k].pool.filter(function(x){return x[SL[k].key]<=S.lim[k]}).length;return r.kick+' · '+n+(n===1?' car':' cars')}
@@ -607,7 +607,7 @@ function render(){
   else{
     st.innerHTML=ico.block+'Finance unavailable';st.className='status blocked';
     const m=MSGS[S.msg];
-    h='<div class="whyd"><span class="whyd-t">'+m[0]+'</span></div><div class="sec"><div class="reasontxt"><p>'+m[1]+'</p></div></div>'+similarSec(S.reason)+'<div class="talkh">Prefer to talk it through?</div>'+contactRows();
+    h='<div class="whyd"><span class="whyd-t">'+m[0]+'</span></div><div class="sec"><div class="reasontxt"><p>'+m[1]+'</p></div></div>'+similarSec(S.reason)+contactRows();
   }
   const prev=Array.prototype.map.call(document.querySelectorAll('#panelMount details'),function(d){return d.open});
   $('panelMount').innerHTML=h;$('fromM').textContent=S.phase==='done'&&S.mo?gbp(S.mo)+'.57':'';
