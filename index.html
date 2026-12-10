@@ -118,8 +118,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vimg{flex:none;height:112px!important;display:block;position:relative;background-color:#d9d6e2;background-image:var(--cars);background-repeat:no-repeat}
 .vheart{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .vb{display:flex;flex-direction:column;flex:1;padding:14px 12px}
-.vb b{font-size:15px;font-weight:700;line-height:1.3;min-height:39px;color:var(--ink)}
-.vbd{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:2px;min-height:48px}.vfit{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;color:var(--ok);padding:0;max-width:100%}.vfit svg{width:13px;height:13px}.vfit svg{flex:none}.vbd+.vfrom{margin-top:8px}.vfrom{font-size:13px;color:var(--muted);margin-top:12px}
+.vb b{font-size:15px;font-weight:700;line-height:1.3;min-height:0;color:var(--ink)}
+.vbd{display:none!important;flex-direction:column;align-items:flex-start;gap:8px;margin-top:2px;min-height:48px}.vfit{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;color:var(--ok);padding:0;max-width:100%}.vfit svg{width:13px;height:13px}.vfit svg{flex:none}.vbd+.vfrom{margin-top:8px}.vfrom{font-size:13px;color:var(--muted);margin-top:12px}
 .vp{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .vp strong{color:var(--accent);font-size:14.5px;font-weight:700}
 .dots{display:flex;justify-content:center;gap:6px;padding-top:12px}
@@ -150,6 +150,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fromrow .fm{font-size:14px;color:var(--muted)}.fromrow .fm b{color:var(--accent);font-size:20px;font-weight:700}
 .quote .titlerow .price{display:none}.quote .fromrow{display:flex}.quote .statusrow{display:none}
 .qrows{display:grid;background:var(--card)}
+.talkh+.qrows .qrow:first-child{border-top:0}
+.talkh{padding:20px 16px 12px;font-size:18px;font-weight:600;color:var(--ink);background:var(--card);border-top:1px solid var(--line)}
 .qrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:var(--card);color:var(--ink);padding:16px;cursor:pointer;font:inherit}
 .qrow .ri{flex:none;width:36px;height:36px;border-radius:50%;background:var(--panel-a);display:grid;place-items:center;color:var(--accent)}
 .qrow .rt{flex:1;display:grid;gap:2px}.qrow .rt b{font-size:16px;font-weight:600}.qrow .rt span{font-size:13px;color:var(--muted)}
@@ -605,7 +607,7 @@ function render(){
   else{
     st.innerHTML=ico.block+'Finance unavailable';st.className='status blocked';
     const m=MSGS[S.msg];
-    h=contactRows()+'<div class="whyd"><span class="whyd-t">'+m[0]+'</span></div><div class="sec"><div class="reasontxt"><p>'+m[1]+'</p></div></div>'+similarSec(S.reason);
+    h='<div class="whyd"><span class="whyd-t">'+m[0]+'</span></div><div class="sec"><div class="reasontxt"><p>'+m[1]+'</p></div></div>'+similarSec(S.reason)+'<div class="talkh">Prefer to talk it through?</div>'+contactRows();
   }
   const prev=Array.prototype.map.call(document.querySelectorAll('#panelMount details'),function(d){return d.open});
   $('panelMount').innerHTML=h;$('fromM').textContent=S.phase==='done'&&S.mo?gbp(S.mo)+'.57':'';
